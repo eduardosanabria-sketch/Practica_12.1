@@ -1,62 +1,59 @@
-package p12pruebas; 
-import org.junit.jupiter.api.BeforeEach;
+package p12pruebas;
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-
-class JuegoBattleshipTest {
-
-    private JuegoBattleship juego;
-
-    @BeforeEach
-    void setUp() {
-        juego = new JuegoBattleship();
+public class JuegoBattleshipTest {
+    @Test
+    void testColocarBarcosAutomaticamente() {
+        JuegoBattleship juego = new JuegoBattleship();
+        juego.colocarBarcosAutomaticamente();
+        char[][] tablero = juego.getTableroPropio();
+        int celdasOcupadas = 0;
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 10; j++) {
+                if (tablero[i][j] != '~') celdasOcupadas++;
+            }
+        }
+        assertEquals(17, celdasOcupadas);
     }
 
 
     @Test
-    void testRecibirDisparo_EnTableroVacio() {
-        assertFalse(juego.recibirDisparo(0, 0), "Disparar en (0,0) en un tablero vacío debe ser fallo.");
-        assertFalse(juego.recibirDisparo(5, 5), "Disparar en (5,5) en un tablero vacío debe ser fallo.");
+    void testRecibirDisparo() {
+        JuegoBattleship juego = new JuegoBattleship();
+        assertEquals(JuegoBattleship.ResultadoDisparo.ERROR, juego.recibirDisparo(-1, -1));
+        boolean aguaEncontrada = false;
+        for(int i=0; i<10; i++) {
+            if(juego.recibirDisparo(i, 0) == JuegoBattleship.ResultadoDisparo.AGUA) {
+                aguaEncontrada = true;
+                break;
+            }
+        }
+        assertTrue(aguaEncontrada);
     }
 
     @Test
-    void testObtenerTipoBarcoEn_EnTableroVacio() {
-        assertEquals("DESCONOCIDO", juego.obtenerTipoBarcoEn(0, 0));
-        assertEquals("DESCONOCIDO", juego.obtenerTipoBarcoEn(9, 9));
-    }
-
-    @Test
-    void testEstadoInicial_BarcosNoHundidos() {
-        assertFalse(juego.estaBarcoHundido("DESTRUCTOR"), "Un Destructor no debe estar hundido al inicio.");
-        assertFalse(juego.todosBarcosHundidos(), "No todos los barcos deben estar hundidos al inicio.");
-    }
-
-    @Test
-    void testLogicaDelTableroEnemigo_RegistrarImpacto() {
-        assertFalse(juego.yaDisparado(1, 1), "No se debería haber disparado en (1,1) al inicio.");
+    void testRegistrarEnEnemigo() {
+        JuegoBattleship juego = new JuegoBattleship();
+        juego.registrarEnEnemigo(5, 5, true); 
+        juego.registrarEnEnemigo(5, 6, false); 
         
-        juego.registrarImpacto(1, 1); 
-        
-        assertTrue(juego.yaDisparado(1, 1), "Se debería marcar (1,1) como disparado.");
+        char[][] enemigo = juego.getTableroEnemigo();
+        assertEquals('X', enemigo[5][5]);
+        assertEquals('O', enemigo[5][6]);
     }
 
     @Test
-    void testLogicaDelTableroEnemigo_RegistrarFallo() {
-        assertFalse(juego.yaDisparado(2, 2), "No se debería haber disparado en (2,2) al inicio.");
-        
-        juego.registrarFallo(2, 2); 
-        
-        assertTrue(juego.yaDisparado(2, 2), "Se debería marcar (2,2) como disparado.");
+    void testTodosHundidos() {
+        JuegoBattleship juego = new JuegoBattleship();
+        assertFalse(juego.todosHundidos()); 
     }
 
     @Test
-    void testLogicaDelTableroEnemigo_YaDisparado() {
-        assertFalse(juego.yaDisparado(3, 3));
-        juego.registrarImpacto(3, 3);
-        assertTrue(juego.yaDisparado(3, 3));
-
-        assertFalse(juego.yaDisparado(4, 4));
-        juego.registrarFallo(4, 4);
-        assertTrue(juego.yaDisparado(4, 4));
+    void testYaDisparado() {
+        JuegoBattleship juego = new JuegoBattleship();
+        assertFalse(juego.yaDisparado(1, 1));
+        juego.registrarEnEnemigo(1, 1, false);
+        assertTrue(juego.yaDisparado(1, 1));
     }
 }

@@ -1,7 +1,6 @@
 package p12pruebas;
 
 public class ProtocoloBattleship {
-    // Comandos del protocolo
     public static final String INICIAR_JUEGO = "INICIAR";
     public static final String LISTO = "LISTO";
     public static final String COLOCAR_BARCOS = "COLOCAR_BARCOS";
@@ -14,7 +13,6 @@ public class ProtocoloBattleship {
     public static final String SALIR = "SALIR";
     public static final String CONECTADO = "CONECTADO";
 
-    // Separadores
     public static final String SEPARADOR_CAMPOS = "|";
     public static final String SEPARADOR_COORD = ",";
 
